@@ -148,8 +148,10 @@
     "peekViewTitle.background": "#1A1B2A",
     "peekViewTitleDescription.foreground": "#4A5057",
     "peekViewTitleLabel.foreground": "#bfc2cc",
-    "diffEditor.insertedTextBackground": "#0F1C0099",
-    "diffEditor.removedTextBackground": "#19000499",
+    "diffEditor.insertedLineBackground": "#0F1C0099",
+    "diffEditor.removedLineBackground": "#19000499",
+    "diffEditor.insertedTextBackground": "#2C490099",
+    "diffEditor.removedTextBackground": "#59001E99",
     "diffEditor.diagonalFill": "#2b2d4533",
     "merge.currentHeaderBackground": "#2C490099",
     "merge.currentContentBackground": "#0F1C0099",
@@ -683,6 +685,28 @@
     "operator": "#EE6D85",
     "decorator": "#F6955B",
     "typeParameter": {
+      "foreground": "#7199EE",
+      "fontStyle": "italic"
+    },
+    "enum:rust": {
+      "foreground": "#7199EE",
+      "fontStyle": "italic"
+    },
+    "enumMember:rust": {
+      "foreground": "#7199EE",
+      "fontStyle": "italic"
+    },
+    "const:rust": "#F6955B",
+    "static:rust": "#F6955B",
+    "builtinAttribute:rust": {
+      "foreground": "#38A89D",
+      "fontStyle": "italic"
+    },
+    "decorator:rust": {
+      "foreground": "#38A89D",
+      "fontStyle": "italic"
+    },
+    "derive:rust": {
       "foreground": "#7199EE",
       "fontStyle": "italic"
     }

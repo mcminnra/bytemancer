@@ -188,8 +188,11 @@ def _colors(theme: Theme) -> dict[str, str]:
         "peekViewTitle.background": c("ui.bg.overlay"),
         "peekViewTitleDescription.foreground": c("ui.fg.muted"),
         "peekViewTitleLabel.foreground": c("ui.fg"),
-        "diffEditor.insertedTextBackground": a("diff.added.bg", "strong"),
-        "diffEditor.removedTextBackground": a("diff.removed.bg", "strong"),
+        "diffEditor.insertedLineBackground": a("diff.added.bg", "strong"),
+        "diffEditor.removedLineBackground": a("diff.removed.bg", "strong"),
+        # NOTE: VS Code requires non-opaque diff backgrounds so they don't hide decorations
+        "diffEditor.insertedTextBackground": a("diff.added.emphasis", "strong"),
+        "diffEditor.removedTextBackground": a("diff.removed.emphasis", "strong"),
         "diffEditor.diagonalFill": a("ui.bg.selection", "subtle"),
         "merge.currentHeaderBackground": a("diff.added.emphasis", "strong"),
         "merge.currentContentBackground": a("diff.added.bg", "strong"),
@@ -452,6 +455,14 @@ def _semantic_token_colors(theme: Theme) -> dict[str, str | dict[str, str]]:
         "operator": sem("syntax.operator"),
         "decorator": sem("syntax.decorator"),
         "typeParameter": sem("syntax.type"),
+        # NOTE: matches Zed's rust captures [ SOURCE: https://github.com/zed-industries/zed/blob/main/crates/grammars/src/rust/highlights.scm ]
+        "enum:rust": sem("syntax.type"),
+        "enumMember:rust": sem("syntax.type"),
+        "const:rust": sem("syntax.constant"),
+        "static:rust": sem("syntax.constant"),
+        "builtinAttribute:rust": sem("syntax.attribute"),
+        "decorator:rust": sem("syntax.attribute"),
+        "derive:rust": sem("syntax.type"),
     }
 
 

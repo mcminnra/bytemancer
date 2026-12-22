@@ -425,6 +425,40 @@ def _token_colors(theme: Theme) -> list[dict[str, object]]:
     ]
 
 
+SEMANTIC_TOKEN_ROLES = {
+    "namespace": "syntax.namespace",
+    "type": "syntax.type",
+    "class": "syntax.type",
+    "interface": "syntax.type",
+    "enum": "syntax.enum",
+    "enumMember": "syntax.enum_member",
+    "function": "syntax.function",
+    "method": "syntax.function",
+    "macro": "syntax.builtin",
+    "variable": "syntax.variable",
+    "variable.readonly": "syntax.variable",
+    "variable.defaultLibrary": "syntax.language_var",
+    "parameter": "syntax.parameter",
+    "property": "syntax.property",
+    "property.readonly": "syntax.property",
+    "keyword": "syntax.keyword",
+    "comment": "syntax.comment",
+    "string": "syntax.string",
+    "number": "syntax.number",
+    "operator": "syntax.operator",
+    "decorator": "syntax.decorator",
+    "typeParameter": "syntax.type",
+    # NOTE: matches Zed's rust captures [ SOURCE: https://github.com/zed-industries/zed/blob/main/crates/grammars/src/rust/highlights.scm ]
+    "enum:rust": "syntax.type",
+    "enumMember:rust": "syntax.type",
+    "const:rust": "syntax.constant",
+    "static:rust": "syntax.constant",
+    "builtinAttribute:rust": "syntax.attribute",
+    "decorator:rust": "syntax.attribute",
+    "derive:rust": "syntax.type",
+}
+
+
 def _semantic_token_colors(theme: Theme) -> dict[str, str | dict[str, str]]:
     """Build `semanticTokenColors`: a hex string, or settings when the role is styled."""
 
@@ -432,38 +466,7 @@ def _semantic_token_colors(theme: Theme) -> dict[str, str | dict[str, str]]:
         settings = _settings(theme, role)
         return settings if "fontStyle" in settings else settings["foreground"]
 
-    return {
-        "namespace": sem("syntax.namespace"),
-        "type": sem("syntax.type"),
-        "class": sem("syntax.type"),
-        "interface": sem("syntax.type"),
-        "enum": sem("syntax.enum"),
-        "enumMember": sem("syntax.enum_member"),
-        "function": sem("syntax.function"),
-        "method": sem("syntax.function"),
-        "macro": sem("syntax.builtin"),
-        "variable": sem("syntax.variable"),
-        "variable.readonly": sem("syntax.variable"),
-        "variable.defaultLibrary": sem("syntax.language_var"),
-        "parameter": sem("syntax.parameter"),
-        "property": sem("syntax.property"),
-        "property.readonly": sem("syntax.property"),
-        "keyword": sem("syntax.keyword"),
-        "comment": sem("syntax.comment"),
-        "string": sem("syntax.string"),
-        "number": sem("syntax.number"),
-        "operator": sem("syntax.operator"),
-        "decorator": sem("syntax.decorator"),
-        "typeParameter": sem("syntax.type"),
-        # NOTE: matches Zed's rust captures [ SOURCE: https://github.com/zed-industries/zed/blob/main/crates/grammars/src/rust/highlights.scm ]
-        "enum:rust": sem("syntax.type"),
-        "enumMember:rust": sem("syntax.type"),
-        "const:rust": sem("syntax.constant"),
-        "static:rust": sem("syntax.constant"),
-        "builtinAttribute:rust": sem("syntax.attribute"),
-        "decorator:rust": sem("syntax.attribute"),
-        "derive:rust": sem("syntax.type"),
-    }
+    return {token: sem(role) for token, role in SEMANTIC_TOKEN_ROLES.items()}
 
 
 def render(theme: Theme) -> list[OutputFile]:

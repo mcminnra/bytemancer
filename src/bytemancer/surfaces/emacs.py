@@ -1,3 +1,4 @@
+# TODO(human): Update stale documentation
 """Emacs surface: a `deftheme` .el file.
 
 The palette is bound in a `let` under its token names, so faces reference
@@ -8,8 +9,33 @@ Emacs rendering details with no cross-surface meaning.
 """
 
 from bytemancer.model import OutputFile, Theme
+from bytemancer.surfaces.vscode import SEMANTIC_TOKEN_ROLES
+
+_RUST_ROLES = {
+    # NOTE: Rust scopes and supertypes [ SOURCE: https://github.com/rust-lang/rust-analyzer/blob/master/editors/code/package.json ]
+    "struct": "syntax.type",
+    "builtinType": "syntax.type",
+    "typeAlias": "syntax.type",
+    "union": "syntax.type",
+    "constParameter": "syntax.constant",
+    "character": "syntax.string",
+    "escapeSequence": "syntax.escape",
+    "formatSpecifier": "syntax.punctuation",
+    "attributeBracket": "syntax.punctuation",
+    "lifetime": "syntax.keyword",
+    "boolean": "syntax.keyword",
+    "selfKeyword": "syntax.keyword",
+    "selfTypeKeyword": "syntax.keyword",
+    **{token: role for token, role in SEMANTIC_TOKEN_ROLES.items() if ":" not in token},
+    **{
+        token.removesuffix(":rust"): role
+        for token, role in SEMANTIC_TOKEN_ROLES.items()
+        if token.endswith(":rust")
+    },
+}
 
 
+# TODO(human): Update stale documentation
 def render(theme: Theme) -> list[OutputFile]:
     """Render the Emacs theme file."""
 
@@ -24,7 +50,8 @@ def render(theme: Theme) -> list[OutputFile]:
             raise ValueError(f"role {role} has no bg")
         return swatch.name
 
-    def frag(role: str) -> str:
+    # TODO(human): Update stale documentation
+    def frag(role: str, *, reset_slant: bool = False) -> str:
         """Return a role's `:foreground ,token` fragment with its style attributes."""
         r = theme.role(role)
         s = f":foreground ,{r.fg.name}"
@@ -32,11 +59,16 @@ def render(theme: Theme) -> list[OutputFile]:
             s += " :weight bold"
         if r.italic:
             s += " :slant italic"
+        elif reset_slant:
+            s += " :slant normal"
         if r.underline:
             s += f" :underline ,{r.fg.name}"
         return s
 
     let_bindings = "\n".join(f'      ({s.name} "{s.hex}")' for s in theme.palette.values())
+    rust_faces = "\n".join(
+        f'      ("{token}" {frag(role, reset_slant=True)})' for token, role in _RUST_ROLES.items()
+    )
 
     content = f""";;; bytemancer-theme.el  --- Bytemancer - Theme custom tailored to mancing bytes -*- lexical-binding: t; -*-
 
@@ -56,10 +88,17 @@ def render(theme: Theme) -> list[OutputFile]:
 ;;; Theme definition:
 (deftheme bytemancer "Theme custom tailored to mancing bytes.")
 
+(defvar bytemancer--rust-faces)
+
 ;; Palette (generated from palettes/base.toml)
 (let (
 {let_bindings}
     )
+
+  (defconst bytemancer--rust-faces
+    `(
+{rust_faces}
+      ))
 
   (custom-theme-set-faces
    'bytemancer
@@ -290,6 +329,37 @@ def render(theme: Theme) -> list[OutputFile]:
    `(treemacs-help-column-face ((t (:foreground ,yellow :weight bold :underline t))))
 
   ))
+
+;; NOTE: Private Eglot decoder [ SOURCE: https://github.com/emacs-mirror/emacs/blob/master/lisp/progmodes/eglot.el ]
+;; TODO(human): Add Documentation
+(defun bytemancer--rust-token (decoded)
+  (if (not (derived-mode-p 'rust-ts-mode 'rust-mode))
+      decoded
+    (let* ((kind (caar decoded))
+           (modifiers (cdar decoded))
+           (face (or (and (member "defaultLibrary" modifiers)
+                          (cdr (assoc (concat kind ".defaultLibrary") bytemancer--rust-faces)))
+                     (and (member "readonly" modifiers)
+                          (cdr (assoc (concat kind ".readonly") bytemancer--rust-faces)))
+                     (cdr (assoc kind bytemancer--rust-faces)))))
+      (if face (append decoded (list face)) decoded))))
+
+;; TODO(human): Add Documentation
+(defun bytemancer--sync-rust (theme)
+  (when (and (eq theme 'bytemancer) (fboundp 'eglot--semtok-decode-token))
+    (if (custom-theme-enabled-p 'bytemancer)
+        (advice-add 'eglot--semtok-decode-token :filter-return #'bytemancer--rust-token)
+      (advice-remove 'eglot--semtok-decode-token #'bytemancer--rust-token))
+    (dolist (buffer (buffer-list))
+      (with-current-buffer buffer
+        (when (and (bound-and-true-p eglot-semantic-tokens-mode)
+                   (derived-mode-p 'rust-ts-mode 'rust-mode))
+          (font-lock-flush))))))
+
+(when (boundp 'enable-theme-functions)
+  (add-hook 'enable-theme-functions #'bytemancer--sync-rust)
+  (add-hook 'disable-theme-functions #'bytemancer--sync-rust)
+  (with-eval-after-load 'eglot (bytemancer--sync-rust 'bytemancer)))
 
 ;;;###autoload
 (when load-file-name

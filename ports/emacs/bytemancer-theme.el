@@ -16,6 +16,8 @@
 ;;; Theme definition:
 (deftheme bytemancer "Theme custom tailored to mancing bytes.")
 
+(defvar bytemancer--rust-faces)
+
 ;; Palette (generated from palettes/base.toml)
 (let (
       (base "#131313")
@@ -53,6 +55,49 @@
       (accent_hover "#b89ee6")
       (black "#000000")
     )
+
+  (defconst bytemancer--rust-faces
+    `(
+      ("struct" :foreground ,blue :slant italic)
+      ("builtinType" :foreground ,blue :slant italic)
+      ("typeAlias" :foreground ,blue :slant italic)
+      ("union" :foreground ,blue :slant italic)
+      ("constParameter" :foreground ,orange :slant normal)
+      ("character" :foreground ,yellow :slant normal)
+      ("escapeSequence" :foreground ,orange :slant normal)
+      ("formatSpecifier" :foreground ,fg :slant normal)
+      ("attributeBracket" :foreground ,fg :slant normal)
+      ("lifetime" :foreground ,red :slant normal)
+      ("boolean" :foreground ,red :slant normal)
+      ("selfKeyword" :foreground ,red :slant normal)
+      ("selfTypeKeyword" :foreground ,red :slant normal)
+      ("namespace" :foreground ,cyan :slant normal)
+      ("type" :foreground ,blue :slant italic)
+      ("class" :foreground ,blue :slant italic)
+      ("interface" :foreground ,blue :slant italic)
+      ("enum" :foreground ,blue :slant italic)
+      ("enumMember" :foreground ,blue :slant italic)
+      ("function" :foreground ,green :slant normal)
+      ("method" :foreground ,green :slant normal)
+      ("macro" :foreground ,purple :slant normal)
+      ("variable" :foreground ,fg :slant normal)
+      ("variable.readonly" :foreground ,fg :slant normal)
+      ("variable.defaultLibrary" :foreground ,purple :slant normal)
+      ("parameter" :foreground ,fg :slant normal)
+      ("property" :foreground ,fg :slant normal)
+      ("property.readonly" :foreground ,fg :slant normal)
+      ("keyword" :foreground ,red :slant normal)
+      ("comment" :foreground ,fg_muted :slant italic)
+      ("string" :foreground ,yellow :slant normal)
+      ("number" :foreground ,purple :slant normal)
+      ("operator" :foreground ,red :slant normal)
+      ("decorator" :foreground ,cyan :slant italic)
+      ("typeParameter" :foreground ,blue :slant italic)
+      ("const" :foreground ,orange :slant normal)
+      ("static" :foreground ,orange :slant normal)
+      ("builtinAttribute" :foreground ,cyan :slant italic)
+      ("derive" :foreground ,blue :slant italic)
+      ))
 
   (custom-theme-set-faces
    'bytemancer
@@ -283,6 +328,37 @@
    `(treemacs-help-column-face ((t (:foreground ,yellow :weight bold :underline t))))
 
   ))
+
+;; NOTE: Private Eglot decoder [ SOURCE: https://github.com/emacs-mirror/emacs/blob/master/lisp/progmodes/eglot.el ]
+;; TODO(human): Add Documentation
+(defun bytemancer--rust-token (decoded)
+  (if (not (derived-mode-p 'rust-ts-mode 'rust-mode))
+      decoded
+    (let* ((kind (caar decoded))
+           (modifiers (cdar decoded))
+           (face (or (and (member "defaultLibrary" modifiers)
+                          (cdr (assoc (concat kind ".defaultLibrary") bytemancer--rust-faces)))
+                     (and (member "readonly" modifiers)
+                          (cdr (assoc (concat kind ".readonly") bytemancer--rust-faces)))
+                     (cdr (assoc kind bytemancer--rust-faces)))))
+      (if face (append decoded (list face)) decoded))))
+
+;; TODO(human): Add Documentation
+(defun bytemancer--sync-rust (theme)
+  (when (and (eq theme 'bytemancer) (fboundp 'eglot--semtok-decode-token))
+    (if (custom-theme-enabled-p 'bytemancer)
+        (advice-add 'eglot--semtok-decode-token :filter-return #'bytemancer--rust-token)
+      (advice-remove 'eglot--semtok-decode-token #'bytemancer--rust-token))
+    (dolist (buffer (buffer-list))
+      (with-current-buffer buffer
+        (when (and (bound-and-true-p eglot-semantic-tokens-mode)
+                   (derived-mode-p 'rust-ts-mode 'rust-mode))
+          (font-lock-flush))))))
+
+(when (boundp 'enable-theme-functions)
+  (add-hook 'enable-theme-functions #'bytemancer--sync-rust)
+  (add-hook 'disable-theme-functions #'bytemancer--sync-rust)
+  (with-eval-after-load 'eglot (bytemancer--sync-rust 'bytemancer)))
 
 ;;;###autoload
 (when load-file-name

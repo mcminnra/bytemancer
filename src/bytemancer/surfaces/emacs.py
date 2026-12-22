@@ -1,4 +1,3 @@
-# TODO(human): Update stale documentation
 """Emacs surface: a `deftheme` .el file.
 
 The palette is bound in a `let` under its token names, so faces reference
@@ -35,7 +34,6 @@ _RUST_ROLES = {
 }
 
 
-# TODO(human): Update stale documentation
 def render(theme: Theme) -> list[OutputFile]:
     """Render the Emacs theme file."""
 
@@ -50,7 +48,6 @@ def render(theme: Theme) -> list[OutputFile]:
             raise ValueError(f"role {role} has no bg")
         return swatch.name
 
-    # TODO(human): Update stale documentation
     def frag(role: str, *, reset_slant: bool = False) -> str:
         """Return a role's `:foreground ,token` fragment with its style attributes."""
         r = theme.role(role)
@@ -331,7 +328,6 @@ def render(theme: Theme) -> list[OutputFile]:
   ))
 
 ;; NOTE: Private Eglot decoder [ SOURCE: https://github.com/emacs-mirror/emacs/blob/master/lisp/progmodes/eglot.el ]
-;; TODO(human): Add Documentation
 (defun bytemancer--rust-token (decoded)
   (if (not (derived-mode-p 'rust-ts-mode 'rust-mode))
       decoded
@@ -344,7 +340,6 @@ def render(theme: Theme) -> list[OutputFile]:
                      (cdr (assoc kind bytemancer--rust-faces)))))
       (if face (append decoded (list face)) decoded))))
 
-;; TODO(human): Add Documentation
 (defun bytemancer--sync-rust (theme)
   (when (and (eq theme 'bytemancer) (fboundp 'eglot--semtok-decode-token))
     (if (custom-theme-enabled-p 'bytemancer)

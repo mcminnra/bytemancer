@@ -330,7 +330,6 @@
   ))
 
 ;; NOTE: Private Eglot decoder [ SOURCE: https://github.com/emacs-mirror/emacs/blob/master/lisp/progmodes/eglot.el ]
-;; TODO(human): Add Documentation
 (defun bytemancer--rust-token (decoded)
   (if (not (derived-mode-p 'rust-ts-mode 'rust-mode))
       decoded
@@ -343,7 +342,6 @@
                      (cdr (assoc kind bytemancer--rust-faces)))))
       (if face (append decoded (list face)) decoded))))
 
-;; TODO(human): Add Documentation
 (defun bytemancer--sync-rust (theme)
   (when (and (eq theme 'bytemancer) (fboundp 'eglot--semtok-decode-token))
     (if (custom-theme-enabled-p 'bytemancer)
